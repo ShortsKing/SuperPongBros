@@ -1,0 +1,99 @@
+[gd_scene load_steps=9 format=3 uid="uid://cijweggwljjq"]
+
+[ext_resource type="Script" uid="uid://c8j6wo8ciy01r" path="res://pong.gd" id="1_4opyw"]
+[ext_resource type="PackedScene" uid="uid://bflou0u1hhlc2" path="res://paddle.tscn" id="2_pkvn5"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_4opyw"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_pkvn5"]
+radius = 10.0
+height = 20.0
+radial_segments = 4
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_4opyw"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_pkvn5"]
+normal = Vector2(0, 1)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_m5tya"]
+normal = Vector2(-1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_eipaa"]
+normal = Vector2(1, 0)
+
+[node name="Pong" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_4opyw")
+
+[node name="ScoreShadow" type="Label" parent="."]
+layout_mode = 0
+offset_right = 200.0
+offset_bottom = 140.0
+theme_override_colors/font_color = Color(0.072842695, 0.072842605, 0.072842635, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/shadow_outline_size = 4
+theme_override_font_sizes/font_size = 100
+text = "0:0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Score" type="Label" parent="."]
+layout_mode = 0
+offset_right = 200.0
+offset_bottom = 140.0
+theme_override_colors/font_color = Color(0.10747976, 0.10747973, 0.10747973, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/shadow_outline_size = 4
+theme_override_font_sizes/font_size = 100
+text = "0:0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RightPaddle" parent="." instance=ExtResource("2_pkvn5")]
+position = Vector2(200, 0)
+monitorable = false
+
+[node name="LeftPaddle" parent="." instance=ExtResource("2_pkvn5")]
+monitorable = false
+
+[node name="Ball" type="Area2D" parent="."]
+position = Vector2(100, 100)
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ball"]
+shape = SubResource("CircleShape2D_4opyw")
+
+[node name="MeshInstance2D" type="MeshInstance2D" parent="Ball"]
+mesh = SubResource("SphereMesh_pkvn5")
+
+[node name="topBottomBorders" type="Area2D" parent="."]
+monitorable = false
+
+[node name="bottom" type="CollisionShape2D" parent="topBottomBorders"]
+shape = SubResource("WorldBoundaryShape2D_4opyw")
+
+[node name="top" type="CollisionShape2D" parent="topBottomBorders"]
+shape = SubResource("WorldBoundaryShape2D_pkvn5")
+
+[node name="rightLeftBorders" type="Area2D" parent="."]
+monitorable = false
+
+[node name="right" type="CollisionShape2D" parent="rightLeftBorders"]
+shape = SubResource("WorldBoundaryShape2D_m5tya")
+
+[node name="left" type="CollisionShape2D" parent="rightLeftBorders"]
+shape = SubResource("WorldBoundaryShape2D_eipaa")
+
+[node name="VehicleBody3D" type="VehicleBody3D" parent="."]
+
+[connection signal="area_entered" from="RightPaddle" to="." method="_on_right_paddle_area_entered"]
+[connection signal="area_entered" from="LeftPaddle" to="." method="_on_left_paddle_area_entered"]
+[connection signal="area_entered" from="topBottomBorders" to="." method="_on_top_bottom_border_area_entered"]
+[connection signal="area_entered" from="rightLeftBorders" to="." method="_on_right_left_borders_area_entered"]
